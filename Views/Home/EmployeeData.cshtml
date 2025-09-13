@@ -1,0 +1,391 @@
+﻿
+@{
+    ViewBag.Title = "EmployeeData";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style type="text/css">
+
+
+    .add-btn {
+        background-color: #5cb85c;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        font-size: 14px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+
+    .search-box {
+        margin-bottom: 15px;
+    }
+
+        .search-box input {
+            padding: 5px 10px;
+            width: 250px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background-color: #f9f9f9;
+    }
+
+    .edit-btn {
+        background-color: #337ab7;
+        color: white;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-right: 5px;
+    }
+
+    .delete-btn {
+        background-color: #d9534f;
+        color: white;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        .edit-btn:hover,
+        .delete-btn:hover,
+        .add-btn:hover {
+            opacity: 0.85;
+        }
+</style>
+
+
+
+
+
+<div class="container">
+    <div class="d-flex justify-content-between">
+        <div class="search-box">
+            <label>Search by name:</label>
+            <input type="text" placeholder="Type name to search">
+        </div>
+        <button class="add-btn" id="OpenNewWindow">+ Add New Employee</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Country</th>
+                <th>Salary</th>
+                <th>Email</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+
+
+
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="AddNewEmployee" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Add New Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="EmployeeName" class="form-label">Employee Name</label>
+                            <input type="text" class="form-control" id="EmployeeName" aria-describedby="emailHelp">
+                        </div>
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="EmployeeCode" class="form-label">Employee Code</label>
+                            <input type="text" class="form-control" id="EmployeeCode" aria-describedby="emailHelp">
+                        </div>
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="Salary" class="form-label">Salary</label>
+                            <input type="number" min="100" max="1000000" class="form-control" id="Salary" aria-describedby="emailHelp">
+                        </div>
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="ddlDesignation" class="form-label">Designation</label>
+                            <select class="form-control" id="ddlDesignation">
+                                <option value="">--Select--</option>
+                                <option value="HR">HR</option>
+                                <option value="QA">QA</option>
+                                <option value="DEV">DEV</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveAndValidationEmployee()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--update Modal -->
+<div class="modal fade" id="EditEmployeeDetailsModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Edit Employee Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <input type="hidden" id="hiddenId">
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="EmployeeName" class="form-label">Employee Name</label>
+                            <input type="text" class="form-control" id="EmployeeName1" aria-describedby="emailHelp">
+                        </div>
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="EmployeeCode" class="form-label">Employee Code</label>
+                            <input type="text" class="form-control" id="EmployeeCode1" aria-describedby="emailHelp">
+                        </div>
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="Salary" class="form-label">Salary</label>
+                            <input type="number" min="100" max="1000000" class="form-control" id="Salary1" aria-describedby="emailHelp">
+                        </div>
+                        <div class="col-lg-4 col-sm-6 mb-3">
+                            <label for="ddlDesignation" class="form-label">Designation</label>
+                            <select class="form-control" id="ddlDesignation1">
+                                <option value="">--Select--</option>
+                                <option value="HR">HR</option>
+                                <option value="QA">QA</option>
+                                <option value="DEV">DEV</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="UpdateAndValidationEmployee()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Delelte Modal -->
+<div class="modal fade" id="deletemodel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Delete Emplyee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <input type="hidden" id="hiddenid"/>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-1.9.1.min.js"></script>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        getEmployeeList();
+
+        $("#OpenNewWindow").click(function () {
+            $("#AddNewEmployee").modal('show');
+        })
+    })
+
+
+    function resetFormData() {
+        $("#EmployeeName").val('');
+        $("#ddlDesignation").val('');
+        $("#Salary").val('');
+        $("#EmployeeCode").val('');
+    }
+
+    function UpdateAndValidationEmployee() {
+        var name = $("#EmployeeName1").val();
+        var designation = $("#ddlDesignation1").val();
+        var Salary = $("#Salary1").val();
+        var EmployeeCode = $("#EmployeeCode1").val();
+
+        if (name == "") {
+            alert("Employee Name is required");
+            $("#EmployeeName1").focus();
+        } else if (EmployeeCode == "") {
+            alert("EmployeeCode required");
+            $("#EmployeeCode1").focus();
+        } else if (Salary == "") {
+
+            alert("Salary required");
+            $("#Salary1").focus();
+        } else if (designation == "") {
+            alert("Designation is required");
+            $("#ddlDesignation1").focus();
+        }
+
+
+        else {
+
+            const EmployeeData = {
+                Id: $("#hiddenId").val(),
+                Name: name,
+                Designation: designation,
+                Salary: Salary,
+                Code: EmployeeCode,
+            }
+
+            $.ajax({
+                type: "POST",
+                url: '/Home/SaveEmployeeData',  // Replace 'YourController' with actual controller name
+                data: JSON.stringify(EmployeeData),
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    if (response.success) {
+                        $("#EditEmployeeDetailsModal").modal('hide');
+                        getEmployeeList();
+                        alert(response.message);
+                    } else {
+                        alert("Error while saving employee.");
+                    }
+                },
+                error: function () {
+                    alert("Server error.");
+                }
+            });
+        }
+    }
+
+    function saveAndValidationEmployee() {
+        var name = $("#EmployeeName").val();
+        var designation = $("#ddlDesignation").val();
+        var Salary = $("#Salary").val();
+        var EmployeeCode = $("#EmployeeCode").val();
+
+        if (name == "") {
+            alert("Employee Name is required");
+            $("#EmployeeName").focus();
+        } else if (EmployeeCode == "") {
+            alert("EmployeeCode required");
+            $("#EmployeeCode").focus();
+        } else if (Salary == "") {
+
+            alert("Salary required");
+            $("#Salary").focus();
+        } else if (designation == "") {
+            alert("Designation is required");
+            $("#ddlDesignation").focus();
+        }
+
+
+        else {
+
+            const EmployeeData = {
+                Name: name,
+                Designation: designation,
+                Salary: Salary,
+                Code: EmployeeCode,
+            }
+
+            $.ajax({
+                type: "POST",
+                url: '/Home/SaveEmployeeData',  // Replace 'YourController' with actual controller name
+                data: JSON.stringify(EmployeeData),
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    if (response.success) {
+                        $("#AddNewEmployee").modal('hide');
+                        getEmployeeList()
+                        resetFormData();;
+                        alert(response.message);
+                    } else {
+                        alert("Error saving employee.");
+                    }
+                },
+                error: function () {
+                    alert("Server error.");
+                }
+            });
+
+
+        }
+
+    }
+
+    function getEmployeeList() {
+        $.ajax({
+            type: "GET",
+            url: '/Home/getEmployeeList',
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                if (response.Status) {
+                    let rows = "";
+                    response.Data.forEach(emp => {
+                        rows += `<tr>
+                        <td>${emp.Name}</td>
+                        <td>${emp.Code}</td>
+                        <td>${emp.Designation}</td>
+                        <td>${emp.Salary}</td>
+                        <td>
+                            <button onclick="OpenEditModel('${emp.Name}','${emp.Code}','${emp.Designation}','${emp.Salary}','${emp.Id}')" class="edit-btn">Edit</button>
+                            <button class="delete-btn" onclick="opendeletemodel('${emp.Id}')">Delete</button>
+                        </td>
+                    </tr>`;
+                    });
+                    $("table tbody").html(rows);
+                } else {
+                    alert("Failed to load employees.");
+                }
+            },
+            error: function () {
+                alert("Server error.");
+            }
+        });
+    }
+
+    function OpenEditModel(Name, Code, Designation, Salary, Id) {
+        $("#EditEmployeeDetailsModal").modal('show');
+        $("#EmployeeName1").val(Name);
+        $("#ddlDesignation1").val(Designation);
+        $("#Salary1").val(Salary);
+        $("#EmployeeCode1").val(Code);
+        $("#hiddenId").val(Id);
+    }
+    function opendeletemodel(Id) {
+        $("#deletemodel").modal('show');
+        $("#hiddenid").val(Id);
+    }
+
+
+</script>
+
+
+
