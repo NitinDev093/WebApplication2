@@ -82,14 +82,14 @@
         </div>
         <button class="add-btn" id="OpenNewWindow">+ Add New Employee</button>
     </div>
-    <table>
+    <table id="employeeTbl">
         <thead>
             <tr>
                 <th>Name</th>
                 <th>Country</th>
                 <th>Salary</th>
                 <th>Email</th>
-                <th></th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -339,7 +339,7 @@
         }
 
     }
-
+    
     function getEmployeeList() {
         $.ajax({
             type: "GET",
@@ -347,23 +347,26 @@
             contentType: "application/json; charset=utf-8",
             success: function (response) {
                 if (response.Status) {
-                    let rows = "";
-                    response.Data.forEach(emp => {
-                        rows += `<tr>
-                        <td>${emp.Name}</td>
-                        <td>${emp.Code}</td>
-                        <td>${emp.Designation}</td>
-                        <td>${emp.Salary}</td>
-                        <td>
-                            <button onclick="OpenEditModel('${emp.Name}','${emp.Code}','${emp.Designation}','${emp.Salary}','${emp.Id}')" class="edit-btn">Edit</button>
-                            <button class="delete-btn" onclick="opendeletemodel('${emp.Id}')">Delete</button>
-                        </td>
-                    </tr>`;
+                    $("#employeeTbl tbody").empty();
+                    $.each(response.Data, function (index, item) {
+                        var row = "<tr>" +
+                            "<td>" + item.Name + "</td>" +
+                            "<td>" + item.Code + "</td>" +
+                            "<td>" + item.Designation + "</td>" +
+                            "<td>" + item.Salary + "</td>" +
+                            "<td>" +
+
+                            "<button class='btn btn-primary' onclick='OpenEditModel(\"" + item.Name + "\",\"" + item.Code + "\",\"" + item.Designation + "\",\"" + item.Salary + "\")'>Edit</button>" +
+                            "<button class='btn btn-danger' onclick='opendeletemodel(" + item.Id + ")'> Delete</button >" +
+
+                            "</td>" +
+                            "</tr>";
+                        $("#employeeTbl tbody").append(row);
                     });
-                    $("table tbody").html(rows);
                 } else {
-                    alert("Failed to load employees.");
+                    alert("No record found")
                 }
+
             },
             error: function () {
                 alert("Server error.");
